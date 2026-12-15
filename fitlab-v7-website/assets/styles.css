@@ -490,6 +490,17 @@ body.app{padding-bottom:0}
 :root[data-mode="light"] .starbadge.s-gold{color:#a16207} :root[data-mode="light"] .starbadge.s-silver{color:#475569}
 :root[data-mode="light"] .starbadge.s-bronze{color:#9a3412}
 
+/* animated teaching visuals (tools/visuals): on the same dark canvas, bright status colours */
+.lcard .media.vis{position:relative;padding:14px 8px 4px;--danger:#ff6b6b;--warn:#ffc53d;--info:#5ce1e6;--acc2:#7dd3fc}
+.lcard .media.vis svg{max-width:540px;margin:0 auto}
+.lcard .media.vis .vis-foot{display:flex;align-items:flex-start;gap:10px;margin:6px 8px 10px}
+.lcard .media.vis figcaption{flex:1;font-size:14px;line-height:1.5;color:var(--ash)}
+.lcard .media.vis figcaption b{display:inline-block;margin-right:8px;color:var(--lime);font:700 10.5px var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.vis-replay{flex:none;width:32px;height:32px;border:1px solid var(--line-2);background:transparent;color:var(--ash);border-radius:999px;font:600 16px/1 var(--body);cursor:pointer}
+.vis-replay:hover,.vis-replay:focus-visible{color:var(--lime);border-color:var(--lime)}
+@media (max-width:560px){.lcard{padding:20px}.lcard .media.vis{margin-left:-8px;margin-right:-8px}}
+@media (prefers-reduced-motion:reduce){.vis-replay{display:none}}
+
 /* lesson diagrams were drawn for a dark canvas — keep them on one in both themes */
 .lcard .media,.fld-island{--ink:#050605;--panel:#0d0f0d;--panel-2:#131613;--field:#0a0b0a;--line:#1f241f;--line-2:#2c332b;
   --bone:#f1f4ec;--ash:#93a08f;--lime:#a3e635;--moss:#65a30d;--on-lime:#0a0f05;--fill:#a3e635;--on-fill:#0a0f05;--acc2:#7dd3fc;--edge:#2c332b;background:#0a0b0a;color:#f1f4ec}
