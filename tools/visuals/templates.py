@@ -8,7 +8,7 @@ Teaching principles built into every template (Mayer's multimedia principles):
 """
 import math
 
-from .svg import (BUILD, PAD, W, Svg, anim, arrow_head, esc, fit_size, fmt, lines, rect,
+from .svg import (BUILD, PAD, W, Svg, anim, arrow_head, esc, fit_size, fmt, lines, mono_width, rect,
                   smooth_path, spotlight_css, text, text_width, tone, wrap)
 from . import figures
 
@@ -24,12 +24,14 @@ def _txt(item, key='h'):
 
 
 def _eyebrow(svg, spec, y):
-    """Optional small title line at the top. Returns the next y."""
+    """Optional small title line(s) at the top. Returns the next y."""
     t = spec.get('title')
     if not t:
         return y
-    svg.add(f'<g {anim("fi", 0)}>' + text(PAD, y + 11, t, 10.5, 'a mono cap', weight=700) + '</g>')
-    return y + 24
+    rows = wrap(t, W - 2 * PAD, 10.5, max_lines=3, mono=True)
+    body, h = lines(PAD, y + 11, rows, 10.5, 14, 'a mono cap', weight=700)
+    svg.add(f'<g {anim("fi", 0)}>{body}</g>')
+    return y + h + 10
 
 
 def _foot(svg, spec, y):
@@ -619,6 +621,18 @@ KIND = {'work': 'var(--lime,#c8ff2e)', 'hard': 'var(--danger,#ff5a5f)', 'rest': 
         'mid': 'var(--acc2,#7aa7ff)', 'off': 'var(--line,#1d221b)'}
 
 
+def _legend(svg, items, y, op):
+    """Colour key that wraps onto more lines when it doesn't fit. Returns the next y."""
+    x = PAD
+    for k, lab in items:
+        w = 15 + text_width(lab, 11) + 14
+        if x > PAD and x + w - 14 > W - PAD:
+            x, y = PAD, y + 17
+        svg.add(f'<rect x="{fmt(x)}" y="{fmt(y)}" width="10" height="10" rx="2" fill="{KIND.get(k, KIND["work"])}" fill-opacity="{op}"/>' + text(x + 15, y + 9, lab, 11, 'm'))
+        x += w
+    return y + 18
+
+
 def timeline(spec):
     """Blocks of work and rest across time, with a play-head sweeping through. One or more rows."""
     rows = spec.get('rows') or [{'h': spec.get('h', ''), 'blocks': spec['blocks'], 'note': spec.get('note')}]
@@ -665,11 +679,7 @@ def timeline(spec):
                 f'<animate attributeName="x2" values="{PAD};{fmt(PAD + bw * tot / longest)}" dur="{sweep:.1f}s" begin="{1.2 + ri * .5:.1f}s" repeatCount="indefinite"/></line>')
         y += 16
     if spec.get('legend'):
-        x = PAD
-        for k, lab in spec['legend']:
-            svg.add(f'<rect x="{fmt(x)}" y="{fmt(y)}" width="10" height="10" rx="2" fill="{KIND.get(k, KIND["work"])}"/>' + text(x + 15, y + 9, lab, 11, 'm'))
-            x += 15 + text_width(lab, 11) + 16
-        y += 18
+        y = _legend(svg, spec['legend'], y, 1)
     spec['_end'] = 1.5
     y = _foot(svg, spec, y)
     svg.h = y + 4
@@ -720,8 +730,9 @@ def hub(spec):
             order += 1
     c = spec.get('center', '')
     cl = c if isinstance(c, list) else wrap(c, 70, 12.5, True, 3)
+    cs = min(fit_size(r, 70, 13, True, 8.5) for r in cl)
     svg.add(f'<g {anim("pop", 0)}><circle cx="{fmt(cx)}" cy="{fmt(cy)}" r="40" fill="var(--lime,#c8ff2e)" fill-opacity=".14" stroke="var(--lime,#c8ff2e)" stroke-width="1.5"/>'
-            + lines(cx, cy + 5 - (len(cl) - 1) * 7.5, cl, 13, 15, 'a', 'middle', 800)[0] + '</g>')
+            + lines(cx, cy + cs * .38 - (len(cl) - 1) * cs * .58, cl, cs, cs * 1.16, 'a', 'middle', 800)[0] + '</g>')
     y += H + 10
     spec['_end'] = build_end
     y = _foot(svg, spec, y)
@@ -932,12 +943,7 @@ def grid(spec):
             svg.add(f'<g {anim("pop", d + .1 + k * .06)}>{g}</g>')
         y += rh + gap
     if spec.get('legend'):
-        y += 6
-        x = PAD
-        for kk, lab in spec['legend']:
-            svg.add(f'<rect x="{fmt(x)}" y="{fmt(y)}" width="10" height="10" rx="2" fill="{KIND.get(kk, KIND["work"])}" fill-opacity=".8"/>' + text(x + 15, y + 9, lab, 11, 'm'))
-            x += 15 + text_width(lab, 11) + 14
-        y += 16
+        y = _legend(svg, spec['legend'], y + 6, .8)
     spec['_end'] = len(rows) * BUILD * 1.8 + .5
     y = _foot(svg, spec, y)
     svg.h = y + 6
@@ -964,8 +970,8 @@ def quadrant(spec):
     xa, ya = spec.get('x', ['low', 'high', '']), spec.get('y', ['low', 'high', ''])
     svg.add(text(x0, y0 + Hh + 14, xa[0], 10, 'm mono cap', weight=700) + text(x0 + size, y0 + Hh + 14, xa[1], 10, 'm mono cap', 'end', 700)
             + text(x0 + size / 2, y0 + Hh + 14, xa[2], 10.5, 't mono cap', 'middle', 800))
-    for lab, yy in ((ya[0], y0 + Hh), (ya[1], y0 + 30)):
-        svg.add(f'<text x="{fmt(x0 - 8)}" y="{fmt(yy)}" class="m mono cap" font-size="10" font-weight="700" text-anchor="start" transform="rotate(-90 {fmt(x0 - 8)} {fmt(yy)})">{esc(lab)}</text>')
+    for lab, yy, anc in ((ya[0], y0 + Hh, 'start'), (ya[1], y0, 'end')):
+        svg.add(f'<text x="{fmt(x0 - 8)}" y="{fmt(yy)}" class="m mono cap" font-size="10" font-weight="700" text-anchor="{anc}" transform="rotate(-90 {fmt(x0 - 8)} {fmt(yy)})">{esc(lab)}</text>')
     if ya[2]:
         svg.add(f'<text x="{fmt(x0 - 8)}" y="{fmt(y0 + Hh / 2)}" class="t mono cap" font-size="10.5" font-weight="800" text-anchor="middle" transform="rotate(-90 {fmt(x0 - 8)} {fmt(y0 + Hh / 2)})">{esc(ya[2])}</text>')
     for i, it in enumerate(spec.get('items', [])):
@@ -1104,7 +1110,7 @@ def daymap(spec):
         g += f'<rect x="{fmt(x)}" y="{fmt(yy)}" width="{fmt(cw)}" height="{fmt(rh)}" rx="10" class="glow hl{n}" style="--d:{build_end + i * period / n:.2f}s"/>'
         g += f'<circle cx="{fmt(x + 14)}" cy="{fmt(yy + rh / 2)}" r="9" fill="var(--panel,#0e110d)" stroke="{col}" stroke-width="1.4"/>'
         g += text(x + 14, yy + rh / 2 + 3.5, i + 1, 9.5, 'mono', 'middle', 700, f' fill="{col}"')
-        g += text(x + 30, yy + 14, st.get('k', ''), 8.5, 'mono cap', weight=700, extra=f' fill="{col}"')
+        g += text(x + 30, yy + 14, wrap(st.get('k', ''), cw - 36, 8.5, max_lines=1, mono=True)[0], 8.5, 'mono cap', weight=700, extra=f' fill="{col}"')
         b, _ = lines(x + 30, yy + 28, hl, 11.5, 14, 't', weight=700)
         g += b
         svg.add(f'<g {anim("fi", d)}>{g}</g>')

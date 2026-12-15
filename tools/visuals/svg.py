@@ -75,13 +75,19 @@ def text_width(s, size, bold=False):
     return w * size * (1.07 if bold else 1.0) * 1.08
 
 
-def wrap(s, width, size, bold=False, max_lines=None):
+def mono_width(s, size, caps=True):
+    """Width of monospace text (JetBrains Mono, Geist Mono, DM Mono), with the letter-spacing we use."""
+    return len(str(s)) * size * (.62 + (.14 if caps else .08))
+
+
+def wrap(s, width, size, bold=False, max_lines=None, mono=False):
     """Split text into lines that fit `width`. Words longer than a line are kept whole."""
+    measure = (lambda t: mono_width(t, size)) if mono else (lambda t: text_width(t, size, bold))
     words = str(s).split()
     lines, cur = [], ''
     for w in words:
         trial = f'{cur} {w}'.strip()
-        if not cur or text_width(trial, size, bold) <= width:
+        if not cur or measure(trial) <= width:
             cur = trial
         else:
             lines.append(cur)
@@ -91,7 +97,7 @@ def wrap(s, width, size, bold=False, max_lines=None):
     if max_lines and len(lines) > max_lines:
         lines = lines[:max_lines]
         last = lines[-1]
-        while last and text_width(last + '…', size, bold) > width:
+        while last and measure(last + '…') > width:
             last = last[:-1]
         lines[-1] = last.rstrip() + '…'
     return lines or ['']

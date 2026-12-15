@@ -166,8 +166,10 @@ def render(spec):
     svg = Svg('figure', '')
     y = 8
     if spec.get('title'):
-        svg.add(f'<g {anim("fi", 0)}>' + text(PAD, y + 11, spec['title'], 10.5, 'a mono cap', weight=700) + '</g>')
-        y += 24
+        rows_ = wrap(spec['title'], W - 2 * PAD, 10.5, max_lines=3, mono=True)
+        b, h = lines(PAD, y + 11, rows_, 10.5, 14, 'a mono cap', weight=700)
+        svg.add(f'<g {anim("fi", 0)}>{b}</g>')
+        y += h + 10
     svg.style('.fv .bd{fill:none;stroke:var(--bone,#f2f5ee);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}'
               '.fv .bd2{fill:none;stroke:var(--ash,#a3ad9f);stroke-opacity:.55;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}'
               '.fv .flr{stroke:var(--line-2,#2b3228);stroke-width:1.5}')
@@ -190,7 +192,7 @@ def render(spec):
         poses = _sequence(seq, opts)
         x0, y0, x1, y1 = _bbox(poses)
         bw, bh = x1 - x0, y1 - y0
-        sc = min(1.0, (cw - 24) / bw, (ch - 10) / bh) * fg.get('scale', 1)
+        sc = min(1.3 if cols == 1 else 1.0, (cw - 24) / bw, (ch - 10) / bh) * fg.get('scale', 1)
         floor_y = top + ch
         tx = cx0 + cw / 2 - (x0 + bw / 2) * sc
         hold = opts.get('hold', .32)
