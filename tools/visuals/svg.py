@@ -83,10 +83,16 @@ def mono_width(s, size, caps=True):
 def wrap(s, width, size, bold=False, max_lines=None, mono=False):
     """Split text into lines that fit `width`. Words longer than a line are kept whole."""
     measure = (lambda t: mono_width(t, size)) if mono else (lambda t: text_width(t, size, bold))
-    words = str(s).split()
+    words = []
+    for w in str(s).split():
+        if measure(w) > width and '-' in w.strip('-'):  # break long hyphenated words after their hyphens
+            parts = w.split('-')
+            words += [x + '-' for x in parts[:-1]] + [parts[-1]]
+        else:
+            words.append(w)
     lines, cur = [], ''
     for w in words:
-        trial = f'{cur} {w}'.strip()
+        trial = f'{cur}{w}' if cur.endswith('-') and not cur.endswith(' -') else f'{cur} {w}'.strip()
         if not cur or measure(trial) <= width:
             cur = trial
         else:

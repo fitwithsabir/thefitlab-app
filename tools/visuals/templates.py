@@ -662,7 +662,7 @@ def timeline(spec):
                     labels_below.append((x + w / 2, lab, d))
             x += w
         y = ty + 26
-        if labels_below:
+        if 0 < len(labels_below) <= 4:  # more than that would crowd: the legend explains the colours
             for k, (lx, lab, d) in enumerate(labels_below):
                 svg.add(f'<g {anim("fi", d + .3)}>' + text(min(max(lx, PAD + 20), W - PAD - 20), y + 14 + (k % 2) * 12, lab, 10, 'm', 'middle', 600) + '</g>')
             y += 14 + (12 if len(labels_below) > 1 else 0)
