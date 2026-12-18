@@ -194,8 +194,9 @@ def compare(spec):
     # headers
     hh = 0
     heads = []
-    for c in cols:
-        hl = wrap(c['h'], cw - 26, 13.5, True, 3)
+    for k, c in enumerate(cols):
+        has_icon = c.get('tone', 'bad' if k == 0 and nc == 2 else 'good' if nc == 2 else '') in ('bad', 'good', 'warn')
+        hl = wrap(c['h'], cw - (44 if has_icon else 26), 13.5, True, 3)
         sl = wrap(c.get('s', ''), cw - 22, 11.5, False, 3) if c.get('s') else []
         heads.append((hl, sl))
         hh = max(hh, 16 + len(hl) * 17 + (len(sl) * 14.5 + 2 if sl else 0) + 6)
